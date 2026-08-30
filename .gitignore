@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+openai_api_key.txt
+chaveGemini/
+transcricoes/
+.env
+.env.*
+*.key
+data/*.db
+data/*.db-shm
+data/*.db-wal
+logs/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/

@@ -1,0 +1,8 @@
+-r requirements.txt
+debugpy
+pytest
+pytest-cov
+pydantic
+PyYAML
+rich
+ruff

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DAYRI • Storytelling CX</title>
+<style>
+  :root{
+    --bg:#07111f;
+    --panel:#0d1b2b;
+    --panel2:#10243a;
+    --line:rgba(255,255,255,.09);
+    --text:#f4f7fb;
+    --muted:#9fb0c3;
+    --cyan:#3fe0d0;
+    --blue:#5da9ff;
+    --violet:#a789ff;
+    --amber:#ffbf69;
+    --red:#ff6b7d;
+    --green:#55e6a5;
+    --shadow:0 22px 60px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(93,169,255,.13), transparent 28%),
+      radial-gradient(circle at 85% 20%, rgba(167,137,255,.11), transparent 32%),
+      linear-gradient(180deg,#06101c 0%,#091522 48%,#07101b 100%);
+    color:var(--text);
+  }
+  .shell{max-width:1500px;margin:auto;padding:26px}
+  .topbar{
+    display:flex;justify-content:space-between;gap:20px;align-items:center;
+    padding:18px 20px;border:1px solid var(--line);border-radius:22px;
+    background:rgba(13,27,43,.75);backdrop-filter:blur(15px);box-shadow:var(--shadow);
+    position:sticky;top:14px;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{
+    width:45px;height:45px;border-radius:14px;
+    background:linear-gradient(135deg,var(--cyan),var(--blue) 55%,var(--violet));
+    display:grid;place-items:center;font-weight:900;color:#04111d;box-shadow:0 10px 30px rgba(63,224,208,.18)
+  }
+  .brand h1{font-size:16px;margin:0;letter-spacing:.4px}
+  .brand small{color:var(--muted)}
+  .nav{display:flex;gap:9px;flex-wrap:wrap}
+  .nav button,.btn{
+    border:1px solid var(--line);background:#102238;color:#dbe8f6;
+    border-radius:12px;padding:10px 13px;cursor:pointer;transition:.2s;font-weight:700
+  }
+  .nav button:hover,.btn:hover{transform:translateY(-1px);background:#16304d}
+  .hero{
+    min-height:490px;margin-top:20px;border:1px solid var(--line);border-radius:30px;
+    overflow:hidden;position:relative;display:grid;grid-template-columns:1.3fr .7fr;box-shadow:var(--shadow);
+    background:
+      linear-gradient(110deg,rgba(12,31,51,.97) 0%,rgba(11,26,43,.88) 53%,rgba(8,20,34,.72) 100%);
+  }
+  .hero:after{
+    content:"";position:absolute;right:-80px;top:-120px;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(63,224,208,.22),rgba(93,169,255,.08) 45%,transparent 68%);
+    filter:blur(3px)
+  }
+  .hero-copy{padding:56px;z-index:2}
+  .eyebrow{
+    display:inline-flex;gap:8px;align-items:center;color:var(--cyan);font-weight:800;
+    letter-spacing:1.5px;font-size:12px;text-transform:uppercase
+  }
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(85,230,165,.5);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(85,230,165,0)}100%{box-shadow:0 0 0 0 rgba(85,230,165,0)}}
+  .hero h2{font-size:54px;line-height:1.02;margin:18px 0 18px;max-width:900px}
+  .grad{background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet));-webkit-background-clip:text;color:transparent}
+  .hero p{font-size:18px;line-height:1.65;color:#b9c7d6;max-width:850px}
+  .tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .tag{padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:#d7e5f4;font-size:13px}
+  .hero-side{padding:36px;display:flex;align-items:flex-end;z-index:2}
+  .impact{
+    width:100%;padding:24px;border:1px solid rgba(63,224,208,.18);
+    border-radius:24px;background:linear-gradient(180deg,rgba(17,42,65,.86),rgba(8,24,39,.92))
+  }
+  .impact .big{font-size:42px;font-weight:900;margin:7px 0}
+  .impact .small{color:var(--muted);font-size:13px}
+  .section{margin-top:26px}
+  .section-title{display:flex;justify-content:space-between;align-items:end;margin:0 4px 14px}
+  .section-title h3{font-size:24px;margin:0}
+  .section-title p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{
+    border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(15,34,54,.92),rgba(10,25,41,.92));
+    padding:20px;box-shadow:0 15px 40px rgba(0,0,0,.18)
+  }
+  .kpi{grid-column:span 3;min-height:150px;position:relative;overflow:hidden}
+  .kpi:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-40px;bottom:-50px;background:rgba(255,255,255,.025)}
+  .kpi .label{color:var(--muted);font-size:13px}
+  .kpi .value{font-size:33px;font-weight:900;margin-top:12px}
+  .kpi .foot{font-size:12px;color:#aebed0;margin-top:8px}
+  .good{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber)} .info{color:var(--cyan)}
+  .story{grid-column:span 7;padding:28px}
+  .story p{color:#c4d1de;line-height:1.8;font-size:15px}
+  .quote{border-left:3px solid var(--cyan);padding:12px 16px;background:rgba(63,224,208,.05);border-radius:0 12px 12px 0;color:#e9f8f7}
+  .score-wrap{grid-column:span 5;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .scorecard{display:grid;place-items:center;text-align:center}
+  .ring{
+    --p:95; width:145px;height:145px;border-radius:50%;
+    display:grid;place-items:center;
+    background:conic-gradient(var(--cyan) calc(var(--p)*1%),rgba(255,255,255,.07) 0);
+    position:relative;margin:8px auto 12px
+  }
+  .ring:before{content:"";position:absolute;inset:12px;background:#0b1b2b;border-radius:50%}
+  .ring strong{z-index:2;font-size:29px}
+  .scorecard small{color:var(--muted)}
+  .timeline{grid-column:span 8;padding:26px}
+  .tl{position:relative;margin-top:18px}
+  .tl:before{content:"";position:absolute;left:20px;top:6px;bottom:10px;width:2px;background:linear-gradient(var(--cyan),var(--blue),var(--violet),var(--red))}
+  .event{position:relative;padding:0 0 28px 58px;opacity:.55;transition:.25s}
+  .event.active{opacity:1;transform:translateX(4px)}
+  .dot{position:absolute;left:11px;top:3px;width:20px;height:20px;border-radius:50%;background:#0a1b2c;border:5px solid var(--blue);box-shadow:0 0 0 5px rgba(93,169,255,.10)}
+  .event h4{margin:0 0 5px}.event p{margin:0;color:var(--muted);line-height:1.5}
+  .event .meta{color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .diag{grid-column:span 4}
+  .diag-row{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}
+  .diag-row:last-child{border:0}.diag-row span:first-child{color:var(--muted)}
+  .insight{grid-column:span 6;min-height:210px}
+  .insight h4{margin-top:0}.insight p{color:#c6d3df;line-height:1.65}
+  .alert{border-left:4px solid var(--amber)}
+  .alert2{border-left:4px solid var(--green)}
+  .evidence{grid-column:span 12}
+  .ev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:13px}
+  .ev{padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}
+  .ev b{display:block;margin-bottom:8px}.ev p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+  .bottom{
+    margin:26px 0 14px;border:1px solid var(--line);border-radius:22px;padding:20px;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;background:rgba(10,24,39,.9)
+  }
+  .mode{position:fixed;right:24px;bottom:24px;z-index:30}
+  .executive .detail{display:none}
+  .executive .hero{min-height:390px}
+  @media(max-width:1050px){
+    .hero{grid-template-columns:1fr}.hero-side{padding-top:0}.hero h2{font-size:42px}
+    .kpi{grid-column:span 6}.story,.score-wrap,.timeline,.diag,.insight{grid-column:span 12}
+  }
+  @media(max-width:650px){
+    .shell{padding:12px}.topbar{position:relative;top:0}.nav{display:none}.hero-copy{padding:32px 24px}
+    .hero h2{font-size:35px}.kpi{grid-column:span 12}.score-wrap{grid-template-columns:1fr}.ev-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">DR</div>
+      <div><h1>DAYRI • Storytelling CX</h1><small>Da evidência textual à decisão</small></div>
+    </div>
+    <div class="nav">
+      <button onclick="go('resumo')">Resumo</button>
+      <button onclick="go('jornada')">Jornada</button>
+      <button onclick="go('insights')">Insights</button>
+      <button onclick="go('evidencias')">Evidências</button>
+    </div>
+  </div>
+
+  <section class="hero" id="resumo">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span> atendimento analisado • storyteller ativo</div>
+      <h2>Uma atendente excelente diante de uma <span class="grad">jornada que falhou.</span></h2>
+      <p>Maria Auxiliadora buscava liberar a margem do cartão consignado. A interação foi bem conduzida por Isabela, mas um loop no bot do WhatsApp transferiu complexidade para a cliente e elevou drasticamente o esforço.</p>
+      <div class="tags">
+        <span class="tag">Cliente • Maria Auxiliadora</span>
+        <span class="tag">Atendente • Isabela</span>
+        <span class="tag">Produto • Cartão Consignado</span>
+        <span class="tag">Motivo • Liberação de margem</span>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="impact">
+        <div class="small">LEITURA EXECUTIVA</div>
+        <div class="big">Operador ≠ Jornada</div>
+        <div class="small">O problema central não foi a condução humana. A principal ruptura ocorreu no processo/plataforma.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><div><h3>Leitura em 10 segundos</h3><p>KPIs que explicam o atendimento sem abrir a transcrição.</p></div></div>
+    <div class="grid">
+      <div class="card kpi"><div class="label">Score do operador</div><div class="value good">95%</div><div class="foot">Supera as expectativas</div></div>
+      <div class="card kpi"><div class="label">Experiência do cliente</div><div class="value bad">30%</div><div class="foot">Impactada pela jornada</div></div>
+      <div class="card kpi"><div class="label">Esforço do cliente</div><div class="value warn">ALTO</div><div class="foot">Retrabalho + barreira digital</div></div>
+      <div class="card kpi"><div class="label">Causa raiz</div><div class="value info" style="font-size:25px">PLATAFORMA</div><div class="foot">Loop no bot do WhatsApp</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="grid">
+      <div class="card story">
+        <div class="section-title"><div><h3>📖 A história do atendimento</h3><p>Narrativa gerada a partir dos sinais mais relevantes.</p></div></div>
+        <p>A jornada começou com fricção: a cliente já tentava resolver a liberação da margem desde o dia anterior. Na central, Isabela acolheu a solicitação, confirmou os dados e passou a orientar a cliente dentro do aplicativo.</p>
+        <p>A condução humana permaneceu positiva, porém o bot entrou em loop, repetindo a etapa de encerramento e impedindo o avanço. A contingência exigiu que a cliente produzisse uma captura de tela e abrisse um chamado.</p>
+        <div class="quote">O ponto crítico da experiência foi a transferência do problema técnico para a cliente, que precisou buscar ajuda de outra pessoa para cumprir uma etapa do processo.</div>
+        <p>O atendimento terminou de forma cordial, mas sem resolução imediata. A leitura gerencial é clara: <b>excelência do operador não compensou a falha da jornada.</b></p>
+      </div>
+
+      <div class="score-wrap">
+        <div class="card scorecard">
+          <div class="ring" style="--p:95"><strong>95</strong></div>
+          <b>Operador</b><small>Empatia, paciência e condução</small>
+        </div>
+        <div class="card scorecard">
+          <div class="ring" style="--p:30;background:conic-gradient(var(--red) calc(var(--p)*1%),rgba(255,255,255,.07) 0)"><strong>30</strong></div>
+          <b>Experiência</b><small>Baixa resolutividade + alto esforço</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="jornada">
+    <div class="section-title"><div><h3>Timeline da jornada</h3><p>Clique nos marcos para destacar a evolução da experiência.</p></div></div>
+    <div class="grid">
+      <div class="card timeline">
+        <div class="tl">
+          <div class="event active" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">01 • origem da fricção</div>
+            <h4>Tentativa anterior sem sucesso</h4><p>A cliente chega à central já carregando esforço acumulado do dia anterior.</p>
+          </div>
+          <div class="event" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">02 • atendimento humano</div>
+            <h4>Acolhimento e orientação</h4><p>Isabela conduz o contato com paciência e orienta a cliente passo a passo.</p>
+          </div>
+          <div class="event" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">03 • ruptura</div>
+            <h4>Loop no bot do WhatsApp</h4><p>A automação não conclui a solicitação e passa a repetir a etapa de encerramento.</p>
+          </div>
+          <div class="event" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">04 • transferência de esforço</div>
+            <h4>Contingência exige print</h4><p>O processo pede evidência visual para abertura de chamado, criando nova barreira.</p>
+          </div>
+          <div class="event" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">05 • esforço externo</div>
+            <h4>Cliente precisa buscar ajuda</h4><p>Dificuldade tecnológica faz com que a cliente dependa de uma conhecida para prosseguir.</p>
+          </div>
+          <div class="event" onclick="activate(this)">
+            <span class="dot"></span><div class="meta">06 • encerramento</div>
+            <h4>Cordial, porém sem resolução imediata</h4><p>O contato termina sem inaderência grave, mas a solução depende de outra etapa.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card diag">
+        <h3 style="margin-top:0">Diagnóstico CX</h3>
+        <div class="diag-row"><span>Resolutividade</span><b class="warn">Não imediata</b></div>
+        <div class="diag-row"><span>Esforço</span><b class="bad">Alto</b></div>
+        <div class="diag-row"><span>Fricção</span><b class="bad">Alta</b></div>
+        <div class="diag-row"><span>Humor final</span><b>Neutro</b></div>
+        <div class="diag-row"><span>Risco</span><b class="good">Baixo</b></div>
+        <div class="diag-row"><span>Inaderências</span><b class="good">Nenhuma</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="insights">
+    <div class="section-title"><div><h3>Insights que viram ação</h3><p>Separando comportamento do operador de problema estrutural.</p></div></div>
+    <div class="grid">
+      <div class="card insight alert2">
+        <h4>✅ Ponto forte do operador</h4>
+        <p>Isabela preservou o vínculo com a cliente durante uma jornada difícil. A paciência, a linguagem orientativa e a disponibilidade para guiar passo a passo reduziram o dano de uma falha que não nasceu no atendimento humano.</p>
+        <b class="good">Sinal gerencial: reconhecer e replicar a conduta.</b>
+      </div>
+      <div class="card insight alert">
+        <h4>⚠️ Oportunidade de processo</h4>
+        <p>Exigir “print screen” como contingência cria uma barreira desproporcional para clientes com menor literacia digital. O processo deveria oferecer uma rota alternativa assistida ou gerar automaticamente a evidência técnica.</p>
+        <b class="warn">Sinal gerencial: atacar causa raiz, não penalizar operador.</b>
+      </div>
+    </div>
+  </section>
+
+  <section class="section detail" id="evidencias">
+    <div class="card evidence">
+      <div class="section-title"><div><h3>Evidências auditáveis</h3><p>Camada para dar rastreabilidade ao storytelling.</p></div></div>
+      <div class="ev-grid">
+        <div class="ev"><b>EV-01 • Esforço prévio</b><p>Cliente relata tentativa anterior no WhatsApp sem conseguir concluir a solicitação.</p></div>
+        <div class="ev"><b>EV-02 • Falha sistêmica</b><p>Bot repete a mensagem de encerramento e não permite avanço do fluxo esperado.</p></div>
+        <div class="ev"><b>EV-03 • Barreira digital</b><p>Cliente demonstra dificuldade para produzir a captura de tela solicitada na contingência.</p></div>
+        <div class="ev"><b>EV-04 • Apoio externo</b><p>A cliente informa que precisará buscar ajuda de uma conhecida para realizar a etapa.</p></div>
+        <div class="ev"><b>EV-05 • Conduta positiva</b><p>A atendente mantém postura orientativa e paciente durante a dificuldade tecnológica.</p></div>
+        <div class="ev"><b>EV-06 • Desfecho</b><p>Atendimento é encerrado de forma cordial, mas a resolução fica dependente de backoffice/processo posterior.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <div><b>Mensagem para a gestão</b><div style="color:var(--muted);margin-top:5px">“Não basta medir quem atendeu bem. Precisamos medir onde a jornada obriga o cliente a trabalhar para o banco.”</div></div>
+    <button class="btn" onclick="toggleMode()">Alternar visão executiva</button>
+  </div>
+</div>
+
+<button class="btn mode" onclick="toggleMode()">⚡ Modo Executivo</button>
+
+<script>
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+function activate(el){
+  document.querySelectorAll('.event').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+function toggleMode(){
+  document.getElementById('app').classList.toggle('executive');
+}
+document.querySelectorAll('.ring').forEach(r=>{
+  const p = getComputedStyle(r).getPropertyValue('--p');
+  r.animate([{filter:'brightness(.65)',transform:'scale(.94)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:700,fill:'forwards'});
+});
+</script>
+</body>
+</html>
