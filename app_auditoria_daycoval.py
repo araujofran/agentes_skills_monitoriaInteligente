@@ -1173,14 +1173,65 @@ with tab_agents:
         '<span>Componentes explícitos da inteligência integrada</span></div>',
         unsafe_allow_html=True,
     )
-    completed_analyses = [
-        row for row in DATABASE.list_analyses(limit=100) if row["status"] == "completed"
+    analysis_history = DATABASE.list_analyses(limit=100)
+    completed_analyses = [row for row in analysis_history if row["status"] == "completed"]
+    latest_attempt = analysis_history[0] if analysis_history else None
+    expected_skills = [
+        "banking-audit-orchestrator", "banking-evidence-extractor",
+        "banking-quality-auditor", "banking-cx-analyst", "banking-root-cause",
+        "banking-risk-compliance", "banking-training-coach", "banking-storytelling",
     ]
-    execution_status = "Executado" if completed_analyses else "Aguardando análise concluída"
+    health_checks = {
+        "Prompt 1": PROMPT_1_PATH.exists(),
+        "Chave OpenAI": bool(load_local_api_key()),
+        "SQLite": DATABASE.path.exists(),
+        "8 Skills": all(
+            (APP_DIR / "skills" / name / "SKILL.md").exists()
+            for name in expected_skills
+        ),
+    }
+    system_ready = all(health_checks.values())
     st.info(
         "Os agentes abaixo são perspectivas especializadas orquestradas em uma saída "
         "estruturada. As skills definem seus contratos; o Prompt 1 continua soberano."
     )
+
+    st.markdown("### Saúde do sistema")
+    health_columns = st.columns(4)
+    for column, (component, healthy) in zip(
+        health_columns, health_checks.items(), strict=True
+    ):
+        column.metric(component, "Operacional" if healthy else "Indisponível")
+    if system_ready:
+        st.success(
+            "Sistema pronto para executar uma nova análise. Nenhum componente está travado."
+        )
+    else:
+        failed_components = [name for name, healthy in health_checks.items() if not healthy]
+        st.error(
+            "Sistema indisponível. Corrija antes de executar: "
+            + ", ".join(failed_components)
+        )
+
+    st.markdown("### Última execução")
+    if latest_attempt is None:
+        st.info("Nenhuma análise foi executada ainda. Isso não é erro; o sistema está pronto.")
+    elif latest_attempt["status"] == "completed":
+        st.success(
+            f"Concluída com sucesso • análise #{latest_attempt['id']} • "
+            f"{latest_attempt['filename']} • {latest_attempt['created_at']}"
+        )
+    elif latest_attempt["status"] == "failed":
+        st.error(
+            f"A última análise #{latest_attempt['id']} falhou: "
+            f"{latest_attempt['error_message'] or 'erro técnico não detalhado'}. "
+            "O sistema continua disponível para uma nova tentativa."
+        )
+    else:
+        st.warning(
+            f"Última análise #{latest_attempt['id']} com status "
+            f"{latest_attempt['status']}."
+        )
 
     agent_catalog = [
         ("Orquestrador", "Coordena Regex, NLP, LLM, validação, cálculo e SQLite.", "banking-audit-orchestrator"),
@@ -1201,7 +1252,10 @@ with tab_agents:
                 st.markdown(f"#### {name}")
                 st.write(purpose)
                 st.caption(f"Skill: `{skill_name}`")
-                st.status(execution_status, state="complete" if completed_analyses else "running")
+                if system_ready:
+                    st.success("Pronto para executar")
+                else:
+                    st.error("Indisponível por dependência")
 
     st.markdown("### Como eles trabalham juntos")
     st.code(
@@ -1224,9 +1278,9 @@ with tab_agents:
             f"{latest['model'] or latest['engine']}"
         )
     else:
-        st.warning(
-            "Ainda não existe execução completa no banco. Os agentes estão configurados, "
-            "mas só aparecerão como executados após a Inteligência Integrada concluir."
+        st.info(
+            "Nenhuma análise completa foi registrada ainda. Os agentes estão prontos; "
+            "execute a Inteligência Integrada na Central de auditoria."
         )
 
 # -----------------------------------------------------------------------------
@@ -1317,17 +1371,17 @@ with tab_analisar:
         if nlp_stats["frustration"]["judicial"]:
             st.warning(f"⚠️ **Gatilho de Risco Judicial Ativado (Regex/NLP):** Encontrada menção crítica em: *'{nlp_stats['frustration']['judicial'][0]}'*")
 
-        # Visualização dos 14 blocos exigidos pelo prompt de regras
-        st.markdown("## 📋 Relatório de Auditoria Exigido (14 Blocos Obrigatórios)")
+        st.markdown("## Preparação da Inteligência Integrada")
         
         # Presets permanecem como exemplos pedagógicos. Uploads reais usam uma
         # pré-análise rastreável e não recebem fatos ou notas inventados.
         if preset_data is None:
             filename = uploaded_files[0].name if uploaded_files else "transcricao"
             preset_data = build_dynamic_audit(text_to_analyze, filename)
-            st.warning(
-                "Este upload recebeu uma pré-análise determinística e heurística. "
-                "A nota e as conclusões semânticas ficam bloqueadas até revisão, evitando fatos inventados."
+            st.info(
+                "Regex e NLP concluíram a preparação dos sinais. Agora a LLM deve "
+                "adjudicar integralmente os critérios antes que qualquer relatório, "
+                "score ou painel seja publicado."
             )
             with st.expander("Mapa de evidências candidatas"):
                 evidence_df = pd.DataFrame(preset_data["evidence_map"])
@@ -1357,7 +1411,8 @@ with tab_analisar:
                     help="Luna prioriza custo; Terra equilibra custo e qualidade; Sol prioriza qualidade.",
                 )
             st.caption(
-                "Ao executar, somente a cópia mascarada da transcrição e as regras do Prompt 1 serão enviadas à OpenAI. "
+                "Ao executar, a cópia mascarada, os sinais Regex/NLP, os contratos das skills "
+                "e as regras do Prompt 1 serão enviados à OpenAI. "
                 "A resposta da API é solicitada com store=False e será registrada apenas no SQLite local."
             )
             run_semantic = st.button(
@@ -1396,8 +1451,15 @@ with tab_analisar:
                                         mask_sensitive_text(text_to_analyze)
                                     )
                                 ],
+                                "skill_contracts": {
+                                    skill_file.parent.name: skill_file.read_text(
+                                        encoding="utf-8", errors="replace"
+                                    )
+                                    for skill_file in sorted(
+                                        (APP_DIR / "skills").glob("*/SKILL.md")
+                                    )
+                                },
                             },
-                            skill_paths=sorted((APP_DIR / "skills").glob("*/SKILL.md")),
                         )
                         completed_result = merge_semantic_audit(
                             build_dynamic_audit(text_to_analyze, filename), semantic_result, usage
